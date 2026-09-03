@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import fetch from "node-fetch";
+import fs from "fs";
 
 dotenv.config();
 
@@ -90,10 +91,19 @@ app.get("/api/auth/status", (req, res) => {
   res.json({ authenticated: !!tokenStore.accessToken });
 });
 
+app.get("/api/genres", (req, res) => {
+  try {
+    const raw = fs.readFileSync("./genres.json", "utf-8");
+    const data = JSON.parse(raw);
+    res.json(data);
+  } catch (err) {
+    res.status(500).json({
+      message: "genres.json not found — run `node scripts/validateGenres.js` first"
+    });
+  }
+});
+
 // TODO: /api/tracks?genre=...&mode=...
-// Should call Spotify's Search endpoint with a genre: filter, since
-// the old /recommendations genre-seed flow is deprecated. Sort/filter
-// by track popularity for the wild-card vs adjacent distinction.
 app.get("/api/tracks", async (req, res) => {
   res.status(501).json({ message: "Not implemented yet" });
 });

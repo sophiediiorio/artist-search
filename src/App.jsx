@@ -1,19 +1,6 @@
 import { useState, useEffect } from "react";
 import ReelCard from "./ReelCard.jsx";
 
-const GENRES = [
-  "dungeon synth",
-  "yacht rock",
-  "shoegaze",
-  "cumbia sonidera",
-  "vaporwave",
-  "math rock",
-  "phonk",
-  "new jack swing",
-  "riot grrrl",
-  "tropicalia"
-];
-
 const PLACEHOLDER_TRACKS = [
   { title: "Wolf and Raven", artist: "Winterfylleth Hall" },
   { title: "Torchlit Keep", artist: "Moss and Mirrorlake" },
@@ -22,10 +9,12 @@ const PLACEHOLDER_TRACKS = [
 
 export default function App() {
   const [mode, setMode] = useState("wild");
-  const [currentGenre, setCurrentGenre] = useState(GENRES[0]);
+  const [currentGenre, setCurrentGenre] = useState("");
   const [tracks, setTracks] = useState(PLACEHOLDER_TRACKS);
   const [isConnected, setIsConnected] = useState(false);
   const [checkingAuth, setCheckingAuth] = useState(true);
+  const [genres, setGenres] = useState([]);
+  const [genresLoading, setGenresLoading] = useState(true);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -45,8 +34,19 @@ export default function App() {
     }
   }, []);
 
-  function handleSettled(genre) {
-    setCurrentGenre(genre);
+  useEffect(() => {
+  fetch("/api/genres")
+    .then((res) => res.json())
+    .then((data) => {
+      setGenres(data.genres || []);
+      setCurrentGenre(data.genres?.[0]?.genre || "");
+      setGenresLoading(false);
+    })
+    .catch(() => setGenresLoading(false));
+}, []);
+
+function handleSettled(genre) {
+  setCurrentGenre(genre);
     // TODO: replace with a real call once the backend is wired up, e.g.
     // fetch(`/api/tracks?genre=${encodeURIComponent(genre)}&mode=${mode}`)
     //   .then((res) => res.json())
@@ -107,7 +107,11 @@ export default function App() {
             </button>
           </div>
 
-          <ReelCard genres={GENRES} onSettled={handleSettled} />
+          {genresLoading ? (
+            <p className="text-xs text-neutral-400 text-center mb-4">Loading genres...</p>
+          ) : (
+            <ReelCard genres={genres} onSettled={handleSettled} />
+          )}
 
           <div className="flex flex-col gap-1.5 mt-6">
             {tracks.map((track, i) => (
@@ -133,6 +137,7 @@ export default function App() {
             <i className="ti ti-device-floppy" aria-hidden="true"></i>
             <span>Save to Spotify</span>
           </button>
+          
         </div>
         <p className="text-xs text-neutral-400 text-center mt-3">
           Currently spinning: {currentGenre}
