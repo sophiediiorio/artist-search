@@ -106,7 +106,9 @@ export default function App() {
       setCheckingAuth(false);
       window.history.replaceState({}, "", "/");
     } else {
-      fetch("/api/auth/status")
+      fetch("/api/auth/status", {
+        credentials: "include",
+      })
         .then((res) => res.json())
         .then((data) => {
           setIsConnected(data.authenticated);
@@ -120,7 +122,9 @@ export default function App() {
   useEffect(() => {
     if (!isConnected) return;
 
-    fetch("/api/me")
+    fetch("/api/me", {
+      credentials: "include",
+    })
       .then((res) => res.json())
       .then((data) => setUserName(data.displayName || ""))
       .catch(() => setUserName(""));
@@ -138,7 +142,10 @@ export default function App() {
 
     try {
       const res = await fetch(
-        `/api/top-tracks?genre=${encodeURIComponent(genre)}`
+        `/api/top-tracks?genre=${encodeURIComponent(genre)}`,
+        {
+          credentials: "include",
+        }
       );
 
       const data = await res.json();
@@ -177,6 +184,7 @@ async function handleLike(track) {
   try {
     const res = await fetch("/api/liked-songs", {
       method: isCurrentlyLiked ? "DELETE" : "POST",
+      credentials: "include",
       headers: {
         "Content-Type": "application/json",
       },
